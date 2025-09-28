@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: fsl-app
+  namespace: production
+spec:
+  serviceName: "fsl-service"
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fsl-app
+  template:
+    metadata:
+      labels:
+        app: fsl-app
+    spec:
+      containers:
+      - name: fsl-app
+        image: 356638456655.dkr.ecr.us-east-1.amazonaws.com/fsl-challenge:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 80
+        env:
+        - name: MY_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: fsl-secret
+              key: MY_SECRET
+  updateStrategy:
+    type: RollingUpdate
